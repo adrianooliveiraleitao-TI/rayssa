@@ -1,0 +1,51 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Painel | Rayssa Nail Designer</title><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@400;600&display=swap"><style>*{box-sizing:border-box}body{margin:0;background:#fbf3f1;font-family:Poppins,sans-serif}.btn{display:inline-block;border:0;border-radius:999px;padding:.85rem 1.6rem;background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;font:600 .85rem Poppins;letter-spacing:.06em;text-decoration:none;cursor:pointer;box-shadow:0 6px 18px rgba(232,121,168,.35);transition:.25s}
+.btn:hover{transform:translateY(-2px)}.btn.o{background:transparent;color:var(--p2);border:2px solid var(--p2);box-shadow:none}
+.fade{animation:f .8s both}@keyframes f{from{opacity:0;transform:translateY(14px)}}
+#adm{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.5);overflow:auto;padding:1rem;color:#393234}
+#adm .box{background:#fff;max-width:760px;margin:auto;border-radius:18px;padding:1rem}
+#adm .tabs{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:1rem}#adm .tabs button{border:1px solid #E8D6D0;background:#fff;border-radius:99px;padding:.4rem .9rem;cursor:pointer}#adm .tabs .on{background:#E879A8;color:#fff}
+#adm label{display:block;font-size:.8rem;margin:.5rem 0}#adm input:not([type=file]),#adm textarea,#adm select{width:100%;padding:.55rem;border:1px solid #ccc;border-radius:10px;font:inherit;background:#fff;color:#393234}
+#adm .it{border:1px solid #E8D6D0;border-radius:14px;padding:.7rem;margin:.7rem 0}#adm .it img{width:70px;height:70px;object-fit:cover;border-radius:10px}
+#adm small{opacity:.7}#adm .mini{border:1px solid #E879A8;background:#fff;color:#E879A8;border-radius:8px;padding:.2rem .6rem;cursor:pointer;margin:.2rem .2rem 0 0}
+.foot{position:sticky;bottom:0;background:#fff;padding-top:.7rem;display:flex;gap:1rem;align-items:center}</style></head><body><script>
+const D={};let TK=sessionStorage.getItem('tk')||'';
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const U=x=>(D.imgs&&D.imgs[x])||x;
+async function load(){let j=null;try{const r=await fetch('/api/content');j=r.ok?await r.json():null}catch(e){}
+if(!j||!j.cfg)j=await (await fetch('/defaults.json')).json();Object.keys(D).forEach(k=>delete D[k]);Object.assign(D,j);openAdmin()}
+function login(msg){document.body.innerHTML='<form id="lg" style="max-width:340px;margin:20vh auto;font-family:Poppins,sans-serif;padding:1rem"><h2 style="font-family:Great Vibes,cursive;color:#E879A8;font-size:2.6rem;font-weight:400">Painel da Rayssa</h2><input id="us" placeholder="Usuário" autocomplete="username" style="width:100%;padding:.7rem;border:1px solid #ccc;border-radius:10px;margin-bottom:.6rem"><input type="password" id="pw" placeholder="Senha" autocomplete="current-password" style="width:100%;padding:.7rem;border:1px solid #ccc;border-radius:10px"><p id="em" style="color:#c00">'+(msg||'')+'</p><button class="btn" style="width:100%">Entrar</button></form>';
+$('#lg').onsubmit=async e=>{e.preventDefault();const r=await fetch('/api/login',{method:'POST',body:JSON.stringify({user:$('#us').value.trim(),password:$('#pw').value})});if(r.ok){TK=(await r.json()).token;sessionStorage.setItem('tk',TK);location.reload()}else $('#em').textContent='Usuário ou senha incorretos.'}}
+async function upImg(f){const bm=await createImageBitmap(f),s=Math.min(1,1400/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));const r=await fetch('/api/upload',{method:'POST',headers:{authorization:'Bearer '+TK,'content-type':'image/jpeg'},body:b});if(r.status===401){login('Sessão expirada.');throw new Error('Sessão expirada')}if(!r.ok)throw new Error('Falha no envio');return (await r.json()).url}
+let dr,tab='info';
+const HEAD=document.head.innerHTML;
+function setP(o,p,v){const k=p.split('.');while(k.length>1)o=o[k.shift()];o[k[0]]=v}
+const F=(l,p,v,ta)=>`<label>${l}${ta?`<textarea rows="3" data-p="${p}">${esc(v)}</textarea>`:`<input data-p="${p}" value="${esc(v)}">`}</label>`;
+const UP=p=>`<input type="file" accept="image/*" data-up="${p}">`;
+function openAdmin(){dr=JSON.parse(JSON.stringify(D));draw()}
+function draw(){let p=$('#adm');if(!p){p=document.createElement('div');p.id='adm';document.body.appendChild(p)}
+const T=[['info','Informações'],['svc','Serviços'],['gal','Galeria'],['tes','Depoimentos']];
+const c=dr.cfg;let h='';
+if(tab==='info')h=[['Nome','name'],['Marca','brand'],['Idade','age'],['WhatsApp (com DDD)','phone'],['Link do Instagram','ig'],['@ do Instagram','igh'],['Cidade','city'],['Bairro','district'],['Atendimento','mode'],['Endereço completo (opcional, usado no Maps)','address'],['Título da home','heroTitle'],['Slogan','slogan'],['Frase do rodapé','footer']].map(a=>F(a[0],'cfg.'+a[1],c[a[1]])).join('')+F('Texto da home','cfg.heroText',c.heroText,1)+F('Sobre mim','cfg.about',c.about,1)+'<label>Foto principal'+UP('imgs.a')+'</label>';
+if(tab==='svc')h=dr.services.map((s,i)=>`<div class="it"><img src="${esc(U2(s.img))}" alt="">${F('Título',`services.${i}.title`,s.title)}${F('Descrição',`services.${i}.desc`,s.desc,1)}${F('Preço (só números, ex: 65,00; vazio = Consulte)',`services.${i}.price`,s.price)}<label>Foto${UP(`services.${i}.img`)}</label><button class="mini" data-act="del" data-l="services" data-i="${i}">Excluir</button><button class="mini" data-act="up" data-l="services" data-i="${i}">↑</button><button class="mini" data-act="dn" data-l="services" data-i="${i}">↓</button></div>`).join('')+'<button class="mini" data-act="addS">+ Novo serviço</button>';
+if(tab==='gal')h='<label>Adicionar fotos'+'<input type="file" accept="image/*" multiple data-gup="1"></label>'+dr.gallery.map((g,i)=>`<span class="it" style="display:inline-block;width:46%"><img src="${esc(U2(g))}" alt=""><br><button class="mini" data-act="up" data-l="gallery" data-i="${i}">←</button><button class="mini" data-act="dn" data-l="gallery" data-i="${i}">→</button><button class="mini" data-act="del" data-l="gallery" data-i="${i}">Excluir</button></span>`).join('');
+if(tab==='tes')h=dr.tests.map((t,i)=>`<div class="it">${F('Nome',`tests.${i}.name`,t.name)}${F('Comentário',`tests.${i}.text`,t.text,1)}<label>Estrelas (1 a 5)<input type="number" min="1" max="5" data-p="tests.${i}.stars" data-n="1" value="${t.stars}"></label><label><input type="checkbox" data-p="tests.${i}.demo" ${t.demo?'checked':''}> Marcar como exemplo</label><button class="mini" data-act="del" data-l="tests" data-i="${i}">Excluir</button></div>`).join('')+'<button class="mini" data-act="addT">+ Novo depoimento</button>';
+p.innerHTML=`<div class="box"><div class="tabs">${T.map(t=>`<button class="${t[0]===tab?'on':''}" data-act="tab" data-t="${t[0]}">${t[1]}</button>`).join('')}<button data-act="close">Fechar ✕</button></div>${h}<div class="foot"><button class="btn" data-act="save">Salvar alterações</button><span id="msg"></span></div></div>`}
+const U2=x=>(dr.imgs&&dr.imgs[x])||x;
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.p){setP(dr,t.dataset.p,t.type==='checkbox'?t.checked:t.dataset.n?Math.min(5,Math.max(1,+t.value||5)):t.value)}});
+
+document.addEventListener('change',async e=>{const t=e.target;if(!t.dataset||!(t.dataset.up||t.dataset.gup)||!t.files.length)return;const m=$('#msg');m.textContent='Enviando foto…';
+try{for(const f of t.files){const u=await upImg(f);if(t.dataset.up)setP(dr,t.dataset.up,u);else dr.gallery.push(u)}draw()}catch(x){m.textContent='Erro: '+x.message}});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,l=dr&&dr[b.dataset.l],i=+b.dataset.i;
+if(a==='close')location.href='/';
+else if(a==='tab'){tab=b.dataset.t;draw()}
+else if(a==='del'&&confirm('Excluir este item?')){l.splice(i,1);draw()}
+else if(a==='up'&&i>0){[l[i-1],l[i]]=[l[i],l[i-1]];draw()}
+else if(a==='dn'&&i<l.length-1){[l[i+1],l[i]]=[l[i],l[i+1]];draw()}
+else if(a==='addS'){dr.services.push({title:'Novo serviço',desc:'',price:'',img:'a'});draw()}
+else if(a==='addT'){dr.tests.push({name:'',text:'',stars:5,demo:false});draw()}
+else if(a==='save'){const m=$('#msg');m.textContent='Salvando…';try{const r=await fetch('/api/content',{method:'PUT',headers:{authorization:'Bearer '+TK,'content-type':'application/json'},body:JSON.stringify(dr)});
+if(r.status===401){login('Sessão expirada.');return}if(!r.ok)throw new Error('erro '+r.status);m.textContent='Salvo! O site já foi atualizado.'}catch(x){m.textContent='Erro: '+x.message}}});
+TK?load():login();
+</script></body></html>
