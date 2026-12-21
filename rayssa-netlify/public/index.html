@@ -56,6 +56,22 @@ footer{background:#393234;color:#f6e9ee;text-align:center;padding:2.5rem 1.2rem 
 #adm small{opacity:.7}#adm .mini{border:1px solid #E879A8;background:#fff;color:#E879A8;border-radius:8px;padding:.2rem .6rem;cursor:pointer;margin:.2rem .2rem 0 0}
 .foot{position:sticky;bottom:0;background:#fff;padding-top:.7rem;display:flex;gap:1rem;align-items:center}
 
+
+/* Dark luxury theme: charcoal backgrounds with rose accents. */
+:root{--bg:#171316;--ink:#f6edf1;--card:#251e23;--soft:#20191e;--nude:#49343f}
+:root[data-theme=light]{--bg:#fff;--ink:#393234;--card:#fff;--soft:#fbf3f1;--nude:#E8D6D0}
+body{background:var(--bg);color:var(--ink)}
+header{background:color-mix(in srgb,#171316 92%,transparent);border-bottom-color:#49343f}
+.card{box-shadow:0 10px 30px rgba(0,0,0,.28)}
+footer{background:#100d10;color:#f6edf1}
+#adm{color:#f6edf1}
+#adm .box{background:#251e23;color:#f6edf1;border:1px solid #49343f}
+#adm .tabs button{background:#30252c;color:#f6edf1;border-color:#604452}
+#adm input:not([type=file]),#adm textarea,#adm select{background:#171316;color:#f6edf1;border-color:#604452}
+#adm .it{border-color:#604452}
+#adm .mini{background:#30252c;color:#f29abd;border-color:#e879a8}
+.foot{background:#251e23}
+
 /* Remove the complete Lovable branding widget on every page. */
 #lovable-badge {
   display: none !important;
